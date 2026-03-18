@@ -10,8 +10,9 @@ import SwiftUI
 @main
 struct LoremBletherApp: App {
     var body: some Scene {
-        WindowGroup {
+        MenuBarExtra("LoremBlether", systemImage: "text.quote") {
             ContentView()
         }
+        .menuBarExtraStyle(.window)
     }
 }
