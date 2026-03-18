@@ -13,27 +13,30 @@ struct ContentView: View {
     @State private var showCopied = false
     @State private var dismissTask: Task<Void, Never>?
 
+    private let sentenceCounts = [1, 2, 3, 4, 5]
+    private let paragraphCounts = [1, 2, 3, 4, 5]
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Generate")
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Select text to copy")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 8)
 
-            generateButton("1 Sentence") {
-                LoremGenerator.generate(sentences: 1, classicOpening: classicOpening, wrapInPTags: wrapInPTags)
+            buttonRow(
+                symbol: "§",
+                counts: sentenceCounts,
+                tooltipUnit: "sentence"
+            ) { count in
+                LoremGenerator.generate(sentences: count, classicOpening: classicOpening, wrapInPTags: wrapInPTags)
             }
-            generateButton("3 Sentences") {
-                LoremGenerator.generate(sentences: 3, classicOpening: classicOpening, wrapInPTags: wrapInPTags)
-            }
-            generateButton("1 Paragraph") {
-                LoremGenerator.generate(paragraphs: 1, classicOpening: classicOpening, wrapInPTags: wrapInPTags)
-            }
-            generateButton("3 Paragraphs") {
-                LoremGenerator.generate(paragraphs: 3, classicOpening: classicOpening, wrapInPTags: wrapInPTags)
-            }
-            generateButton("5 Paragraphs") {
-                LoremGenerator.generate(paragraphs: 5, classicOpening: classicOpening, wrapInPTags: wrapInPTags)
+
+            buttonRow(
+                symbol: "¶",
+                counts: paragraphCounts,
+                tooltipUnit: "paragraph"
+            ) { count in
+                LoremGenerator.generate(paragraphs: count, classicOpening: classicOpening, wrapInPTags: wrapInPTags)
             }
 
             Divider()
@@ -68,12 +71,24 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    private func generateButton(_ label: String, text: @escaping () -> String) -> some View {
-        Button(label) {
-            copyAndConfirm(text())
+    private func buttonRow(
+        symbol: String,
+        counts: [Int],
+        tooltipUnit: String,
+        generator: @escaping (Int) -> String
+    ) -> some View {
+        HStack(spacing: 0) {
+            ForEach(counts, id: \.self) { count in
+                Button {
+                    copyAndConfirm(generator(count))
+                } label: {
+                    Text(String(repeating: symbol, count: count))
+                        .frame(maxWidth: .infinity)
+                }
+                .help("\(count) \(tooltipUnit)\(count > 1 ? "s" : "")")
+            }
         }
         .buttonStyle(.bordered)
-        .frame(maxWidth: .infinity)
         .padding(.horizontal, 8)
     }
 
